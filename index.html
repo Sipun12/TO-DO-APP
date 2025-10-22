@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon To-Do List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #000000, #1a1a1a);
+            color: #00ffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 400px;
+            padding: 20px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            box-shadow: 0 0 20px #00ffff, inset 0 0 10px rgba(0, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .container:hover {
+            box-shadow: 0 0 30px #00ffff;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #00ffff;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #00ffff; }
+            to { text-shadow: 0 0 20px #00ffff, 0 0 30px #00ffff; }
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+            text-shadow: 0 0 5px #00ffff;
+        }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #00ffff;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #00ffff;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus {
+            outline: none;
+            border-color: #ff00ff;
+            box-shadow: 0 0 10px #ff00ff;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            color: #000;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-shadow: none;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #00ffff;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .toggle-link {
+            color: #ff00ff;
+            text-decoration: underline;
+            cursor: pointer;
+            text-shadow: 0 0 5px #ff00ff;
+        }
+
+        .toggle-link:hover {
+            text-shadow: 0 0 10px #ff00ff;
+        }
+
+        .error {
+            color: #ff4444;
+            margin-top: 10px;
+            text-shadow: 0 0 5px #ff4444;
+        }
+
+        .app-section {
+            display: none;
+        }
+
+        .task-input {
+            margin-bottom: 20px;
+        }
+
+        ul {
+            list-style: none;
+            text-align: left;
+        }
+
+        li {
+            background: rgba(0, 255, 255, 0.1);
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #00ffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        li.done {
+            opacity: 0.6;
+            text-decoration: line-through;
+            border-left-color: #ff00ff;
+        }
+
+        li:hover {
+            box-shadow: 0 0 10px #00ffff;
+        }
+
+        .delete-btn {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            width: auto;
+        }
+
+        .delete-btn:hover {
+            box-shadow: 0 0 10px #ff4444;
+        }
+
+        .add-btn {
+            background: linear-gradient(45deg, #00ff00, #00cc00);
+            color: #000;
+        }
+
+        .logout-btn {
+            background: #ff4444;
+            color: white;
+            margin-top: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Authentication Section -->
+        <div id="auth-section">
+            <h1>Neon To-Do</h1>
+            
+            <!-- Signup Form -->
+            <div id="signup-form">
+                <h2>Sign Up</h2>
+                <div class="form-group">
+                    <label for="signup-username">Username:</label>
+                    <input type="text" id="signup-username" placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label for="signup-password">Password:</label>
+                    <input type="password" id="signup-password" placeholder="Enter password">
+                </div>
+                <button onclick="signup()">Sign Up</button>
+                <p>Already have an account? <span class="toggle-link" onclick="toggleForm()">Sign In</span></p>
+                <div id="signup-error" class="error hidden"></div>
+            </div>
+
+            <!-- Signin Form -->
+            <div id="signin-form" class="hidden">
+                <h2>Sign In</h2>
+                <div class="form-group">
+                    <label for="signin-username">Username:</label>
+                    <input type="text" id="signin-username" placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label for="signin-password">Password:</label>
+                    <input type="password" id="signin-password" placeholder="Enter password">
+                </div>
+                <button onclick="signin()">Sign In</button>
+                <p>No account? <span class="toggle-link" onclick="toggleForm()">Sign Up</span></p>
+                <div id="signin-error" class="error hidden"></div>
+            </div>
+        </div>
+
+        <!-- App Section -->
+        <div id="app-section" class="app-section">
+            <h1>Welcome, <span id="current-user"></span>!</h1>
+            <div class="task-input form-group">
+                <label for="new-task">Add New Task:</label>
+                <input type="text" id="new-task" placeholder="Enter a task...">
+                <button class="add-btn" onclick="addTask()">Add Task</button>
+            </div>
+            <ul id="task-list"></ul>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        // Toggle between signup and signin forms
+        function toggleForm() {
+            const signupForm = document.getElementById('signup-form');
+            const signinForm = document.getElementById('signin-form');
+            signupForm.classList.toggle('hidden');
+            signinForm.classList.toggle('hidden');
+            document.getElementById('signup-error').classList.add('hidden');
+            document.getElementById('signin-error').classList.add('hidden');
+        }
+
+        // Signup function
+        function signup() {
+            const username = document.getElementById('signup-username').value.trim();
+            const password = document.getElementById('signup-password').value.trim();
+            const errorEl = document.getElementById('signup-error');
+
+            if (!username || !password) {
+                showError(errorEl, 'Please fill in all fields.');
+                return;
+            }
+
+            // Check if user exists (simple localStorage check)
+            const users = JSON.parse(localStorage.getItem('users') || '{}');
+            if (users[username]) {
+                showError(errorEl, 'Username already exists.');
+                return;
+            }
+
+            // Store user (plain text for demo; in real app, hash password)
+            users[username] = password;
+            localStorage.setItem('users', JSON.stringify(users));
+            alert('Signup successful! Please sign in.');
+            toggleForm();
+        }
+
+        // Signin function
+        function signin() {
+            const username = document.getElementById('signin-username').value.trim();
+            const password = document.getElementById('signin-password').value.trim();
+            const errorEl = document.getElementById('signin-error');
+
+            if (!username || !password) {
+                showError(errorEl, 'Please fill in all fields.');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '{}');
+            if (!users[username] || users[username] !== password) {
+                showError(errorEl, 'Invalid username or password.');
+                return;
+            }
+
+            currentUser = username;
+            document.getElementById('current-user').textContent = username;
+            document.getElementById('auth-section').style.display = 'none';
+            document.getElementById('app-section').style.display = 'block';
+            loadTasks();
+        }
+
+        // Helper to show error
+        function showError(element, message) {
+            element.textContent = message;
+            element.classList.remove('hidden');
+        }
+
+        // Add task
+        function addTask() {
+            const input = document.getElementById('new-task');
+            const taskText = input.value.trim();
+            if (!taskText) return;
+
+            const tasks = JSON.parse(localStorage.getItem(`tasks_${currentUser}`) || '[]');
+            tasks.push({ text: taskText, done: false });
+            localStorage.setItem(`tasks_${currentUser}`, JSON.stringify(tasks));
+            input.value = '';
+            loadTasks();
+        }
+
+        // Load and render tasks
+        function loadTasks() {
+            const tasks = JSON.parse(localStorage.getItem(`tasks_${currentUser}`) || '[]');
+            const list = document.getElementById('task-list');
+            list.innerHTML = '';
+
+            tasks.forEach((task, index) => {
+                const li = document.createElement('li');
+                li.className = task.done ? 'done' : '';
+                li.innerHTML = `
+                    <span onclick="toggleTask(${index})">${task.text}</span>
+                    <button class="delete-btn" onclick="deleteTask(${index})">Delete</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        // Toggle task done status
+        function toggleTask(index) {
+            const tasks = JSON.parse(localStorage.getItem(`tasks_${currentUser}`) || '[]');
+            tasks[index].done = !tasks[index].done;
+            localStorage.setItem(`tasks_${currentUser}`, JSON.stringify(tasks));
+            loadTasks();
+        }
+
+        // Delete task
+        function deleteTask(index) {
+            const tasks = JSON.parse(localStorage.getItem(`tasks_${currentUser}`) || '[]');
+            tasks.splice(index, 1);
+            localStorage.setItem(`tasks_${currentUser}`, JSON.stringify(tasks));
+            loadTasks();
+        }
+
+        // Logout
+        function logout() {
+            currentUser = null;
+            document.getElementById('auth-section').style.display = 'block';
+            document.getElementById('app-section').style.display = 'none';
+            document.getElementById('signin-form').classList.add('hidden');
+            document.getElementById('signup-form').classList.remove('hidden');
+            // Clear forms
+            document.getElementById('signup-username').value = '';
+            document.getElementById('signup-password').value = '';
+            document.getElementById('signin-username').value = '';
+            document.getElementById('signin-password').value = '';
+            document.getElementById('new-task').value = '';
+        }
+
+        // Allow Enter key to add task
+        document.getElementById('new-task').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        // Initial check if already logged in (for demo, but since single page, not persistent across sessions)
+        // For simplicity, always start at auth
+    </script>
+</body>
+</html>
